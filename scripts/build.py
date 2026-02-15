@@ -15,6 +15,7 @@ FILE_DIR = os.path.dirname(__file__)
 BASE_DIR = os.path.abspath(os.path.dirname(FILE_DIR))
 SRC_DIR = os.path.join(BASE_DIR, "src")
 BUILD_DIR = os.path.join(BASE_DIR, "build")
+MY_MODULES = []
 
 
 def get_export_name(file_path):
@@ -32,10 +33,7 @@ def run_command(command):
 
 
 def get_venv_lib_dir():
-    venv_dirs = [
-        d for d in glob.glob(f"{BASE_DIR}/*", include_hidden=True) if "venv" in d
-    ]
-    venv_dir = venv_dirs[0]
+    venv_dir = os.path.join(BASE_DIR, ".venv") 
     if sys.platform.startswith("win"):
         return os.path.join(venv_dir, "Lib", "site-packages")
     else:
@@ -47,7 +45,7 @@ def get_venv_lib_dir():
             if os.path.exists(site_packages):
                 return site_packages
 
-        return os.path.join(venv_dir, "lib", python_dir, "site-packages")
+        raise RuntimeError("Could not find venv lib directory")
 
 
 def cython_build():
@@ -57,6 +55,7 @@ def cython_build():
     extensions = []
     for file in all_py_files:
         module_name = get_export_name(file)
+        MY_MODULES.append(module_name)
         # if module_name.endswith("__main__"):
         #     if module_name.count(".") == 1:
         #         continue
@@ -80,6 +79,15 @@ def cython_build():
     )
 
 
+def clean_old_package_in_venv():
+    venv_lib_dir = get_venv_lib_dir()
+    package_dir = os.path.join(venv_lib_dir, PACKAGE)
+
+    if os.path.exists(package_dir):
+        print(f"Cleaning old package: {package_dir}")
+        shutil.rmtree(package_dir)
+
+
 def install_lib_to_venv():
     build_output = glob.glob(f"{BUILD_DIR}/*")
     lib_dir = ""
@@ -92,6 +100,8 @@ def install_lib_to_venv():
     if not lib_dir or not venv_lib_dir:
         sys.exit(1)
 
+    clean_old_package_in_venv()
+    
     shutil.copytree(lib_dir, venv_lib_dir, dirs_exist_ok=True)
 
     if "-s" in sys.argv:
@@ -105,14 +115,18 @@ def install_lib_to_venv():
         runtime_name = os.path.basename(src_runtime_dir)
         dst_runtime_dir = os.path.join(venv_lib_dir, runtime_name)
         shutil.copytree(src_runtime_dir, dst_runtime_dir, dirs_exist_ok=True)
+    
+    print("Installed package to venv!")
 
 
 def main():
     global SRC_DIR
 
     if "-h" in sys.argv:
-        print("-s: more sercure build with pyarmor")
-        print("-c: clean up old library output")
+        print("-s: sercure build with pyarmor (not ready)")
+        print("-c: clean up old library output, use this incase file name changes or remove files")
+        print("-i: run pyinstaller after cython build")
+        sys.exit()
 
     if "-s" in sys.argv:
         SRC_DIR = os.path.join(BUILD_DIR, "src")
@@ -130,7 +144,7 @@ def main():
 
     if "-i" in sys.argv:
         from pyinstaller import build
-        build()
+        build(PACKAGE, MY_MODULES)
 
 
 if __name__ == "__main__":
