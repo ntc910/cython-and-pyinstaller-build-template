@@ -55,11 +55,11 @@ def cython_build():
     extensions = []
     for file in all_py_files:
         module_name = get_export_name(file)
-        MY_MODULES.append(module_name)
         # if module_name.endswith("__main__"):
         #     if module_name.count(".") == 1:
         #         continue
-
+        if not module_name.endswith(".__init__"):
+            MY_MODULES.append(module_name)
         extensions.append(Extension(module_name, [file]))
 
     setup(
@@ -141,6 +141,8 @@ def main():
 
     cython_build()
     install_lib_to_venv()
+
+    print(MY_MODULES)
 
     if "-i" in sys.argv:
         from pyinstaller import build
