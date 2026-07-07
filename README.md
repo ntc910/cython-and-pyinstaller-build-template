@@ -41,11 +41,11 @@ python -m venv .venv
 ```
 Activate venv
 ```sh
-source .venv/bin
+source .venv/bin/activate.fish
 ```
 
 ## Install packages
-pip install -r .\requirements.txt
+pip install -r requirements.txt
 
 
 <br>

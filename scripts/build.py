@@ -7,7 +7,9 @@ import glob
 import shutil
 import subprocess
 
-PACKAGE = "package"
+from config import PACKAGE_NAME, PYINSTALLER_PACKAGES, PYINSTALLER_HIDDEN_IMPORTS, PYINSTALLER_METADATA_PACKAGES
+
+PACKAGE = PACKAGE_NAME
 CYTHON_DIR = "build/cython"
 LIB_DIR_RE = re.compile(r".*lib\..*-cpython-([0-9]*)")
 
@@ -146,7 +148,7 @@ def main():
 
     if "-i" in sys.argv:
         from pyinstaller import build
-        build(PACKAGE, MY_MODULES)
+        build(PACKAGE, MY_MODULES, PYINSTALLER_PACKAGES, PYINSTALLER_HIDDEN_IMPORTS, PYINSTALLER_METADATA_PACKAGES)
 
 
 if __name__ == "__main__":

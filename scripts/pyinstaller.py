@@ -1,8 +1,10 @@
+from config import PYINSTALLER_PACKAGES
 import PyInstaller.__main__
 import time
 import os
 from datetime import timedelta
 from PyInstaller.utils.hooks import collect_all, collect_submodules, collect_data_files
+from config import *
 
 
 def safe_collect_all(pkg):
@@ -31,13 +33,11 @@ def build(project_name, my_modules, debug=False):
 
     datas = []
     binaries = []
-    hidden_imports = []
 
     # If you get the error module not found, you MUST add them manually
-    packages = [
-        # "torch",
-        # "transformers",
-    ]
+    packages = PYINSTALLER_PACKAGES
+    metadata_packages = PYINSTALLER_METADATA_PACKAGES
+    hidden_imports = PYINSTALLER_HIDDEN_IMPORTS + my_modules
 
     for pkg in packages:
         d, b, h = safe_collect_all(pkg)
@@ -45,20 +45,7 @@ def build(project_name, my_modules, debug=False):
         binaries += b
         hidden_imports += h
 
-
-    hidden_imports += [
-        # "transformers.integrations",
-        # "transformers.utils",
-    ]
-
     # hidden_imports += collect_submodules("transformers")
-    hidden_imports += my_modules
-
-    # Packages need copy metadata
-    metadata_packages = [
-        # "transformers",
-        # "torch",
-    ]
 
     # Build arguments
     args = [
